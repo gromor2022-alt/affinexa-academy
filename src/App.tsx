@@ -24,8 +24,8 @@ const courses = [
 ]
 
 function App() {
-  const policyPage = <PolicyPages />
-  if (policyPage) return policyPage
+  const path = window.location.pathname.replace(/\\/+$/, '') || '/'
+  if (['/contact', '/terms', '/refund-policy'].includes(path)) return <PolicyPages />
 
   return (
     <div className="academy">
