@@ -46,7 +46,7 @@ function App() {
       {/* HERO */}
       <section className="hero">
         <div className="festive-confetti" aria-hidden="true" />
-        <div>
+        <div className="hero-content">
           <div className="eyebrow">
             ● AFFINEXA ACADEMY PRESENTS
             <span className="offer-pill">NEW YEAR 2027</span>
