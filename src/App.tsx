@@ -1,5 +1,6 @@
 
 import './App.css'
+import PolicyPages from './PolicyPages'
 
 const courses = [
   {
@@ -23,6 +24,9 @@ const courses = [
 ]
 
 function App() {
+  const policyPage = <PolicyPages />
+  if (policyPage) return policyPage
+
   return (
     <div className="academy">
 
@@ -213,6 +217,11 @@ function App() {
       {/* FOOTER */}
       <footer>
         <div>© 2027 AffiNexa AI Automations · AffiNexa Academy</div>
+        <div className="footer-links">
+          <a href="/contact">Contact Us</a>
+          <a href="/terms">Terms &amp; Conditions</a>
+          <a href="/refund-policy">Refund &amp; Cancellation</a>
+        </div>
         <div>Learn. Create. Grow.</div>
       </footer>
 
