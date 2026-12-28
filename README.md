@@ -22,13 +22,13 @@ One-time hosted Cashfree checkout:
 
 2. Copy the database `uuid` from the command output. Replace `REPLACE_WITH_D1_DATABASE_UUID` in `cloudflare.config.ts` with that UUID. Do not use the database name in place of the UUID.
 
-3. Apply the checkout schema to the new remote database:
+3. Apply the checkout migration to the remote database (replace the placeholder with the UUID from step 2):
 
    ```powershell
-   $sql = Get-Content -Raw .\migrations\0001_checkout.sql
-   npx cf d1 query <DATABASE_UUID> --sql $sql
+   npx cf d1 migrations apply <DATABASE_UUID> --dir migrations
    ```
 
+   This applies any unapplied SQL migrations in numeric order and records them in D1's migration history.
 4. Add Cashfree **Test** credentials as Worker secrets. The CLI prompts for each value:
 
    ```powershell
