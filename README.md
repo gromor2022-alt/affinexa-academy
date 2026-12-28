@@ -1,32 +1,46 @@
-# React + TypeScript + Vite
+# AffiNexa Academy
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React + Vite frontend deployed through the Cloudflare Workers Vite plugin.
 
-Currently, two official plugins are available:
+## Cashfree Standard Checkout
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The site uses Cashfree hosted Standard Checkout for one-time payments:
+- ₹299 for either individual course.
+- ₹499 for the two-course bundle.
+- The Worker chooses the amount from a fixed server-side product catalogue.
+- The Worker creates orders, verifies order status directly with Cashfree, validates webhook signatures against the raw request body, and records course enrolments only after Cashfree reports the order as PAID.
+- Cashfree credentials are Worker secrets and must never be included in frontend code or committed to Git.
 
-## React Compiler
+## First-time Cloudflare setup
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Deploy the Worker configuration using the connected Cloudflare account. The D1 binding named `affinexa-academy` is configured for Cloudflare provisioning.
+2. Apply the migration:
 
-## Expanding the Oxlint configuration
+   ```powershell
+   npx cf d1 migrations apply affinexa-academy --remote
+   ```
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+3. Add Cashfree **Test** credentials as Worker secrets (the CLI prompts for each value):
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+   ```powershell
+   npx cf secret put CASHFREE_APP_ID
+   npx cf secret put CASHFREE_SECRET_KEY
+   ```
+
+4. Keep `CASHFREE_MODE` set to `sandbox` in `cloudflare.config.ts` while testing. For production, configure production credentials, change the mode to `production`, deploy, and confirm that the production website domain is whitelisted in Cashfree.
+5. Configure the Cashfree webhook endpoint as `https://<your-academy-domain>/api/checkout/webhook` and subscribe to payment success events.
+
+## Local development
+
+Set local Worker secrets in the ignored `.dev.vars` file:
+
+```dotenv
+CASHFREE_APP_ID=your_sandbox_app_id
+CASHFREE_SECRET_KEY=your_sandbox_secret_key
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Never commit `.dev.vars`.
+
+## Current enrolment scope
+
+A successful payment creates durable enrolment records in D1. This repository does not yet contain student login, protected course content, or automated course-delivery email. Connecting enrolment records to a student portal or delivery workflow is a separate next step; do not promise automatic course delivery until that workflow is implemented and tested.
