@@ -84,13 +84,16 @@ export function CheckoutButton({ plan }: { plan: Plan }) {
 }
 
 export function CheckoutStatus() {
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useState(() =>
+    new URLSearchParams(window.location.search).has('order_id')
+      ? 'Checking your payment securely…'
+      : '',
+  )
   const [success, setSuccess] = useState(false)
   useEffect(() => {
     const orderId = new URLSearchParams(window.location.search).get('order_id')
     if (!orderId) return
     let cancelled = false
-    setMessage('Checking your payment securely…')
     fetch(`/api/checkout/orders/${encodeURIComponent(orderId)}`, { cache: 'no-store' })
       .then(async (response) => {
         const result = await response.json() as { status?: string; productName?: string; error?: string }
