@@ -12,7 +12,10 @@ export default defineConfig({
       runWorkerFirst: ["/api/*"],
     },
     env: {
-      DB: bindings.d1({ name: "affinexa-academy" }),
+      DB: bindings.d1({
+        id: "REPLACE_WITH_D1_DATABASE_UUID",
+        name: "affinexa-academy",
+      }),
       CASHFREE_APP_ID: bindings.secret(),
       CASHFREE_SECRET_KEY: bindings.secret(),
       CASHFREE_MODE: bindings.text("sandbox"),
