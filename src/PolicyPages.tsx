@@ -1,6 +1,6 @@
 import './App.css'
 
-type PolicyPage = 'contact' | 'terms' | 'refund'
+type PolicyPage = 'contact' | 'terms' | 'refund' | 'privacy'
 
 const pageContent: Record<PolicyPage, { title: string; intro: string }> = {
   contact: {
@@ -14,6 +14,10 @@ const pageContent: Record<PolicyPage, { title: string; intro: string }> = {
   refund: {
     title: 'Refund & Cancellation Policy',
     intro: 'Please review this policy carefully before placing an order. All purchases made through AffiNexa Academy are final.',
+  },
+  privacy: {
+    title: 'Privacy Policy',
+    intro: 'This policy explains how AffiNexa Academy handles information when you visit the website, enquire about a course, or make a purchase.',
   },
 }
 
@@ -31,7 +35,8 @@ function ContactPage() {
       <section className="policy-panel">
         <h2>AffiNexa AI Automations</h2>
         <p><strong>Website:</strong> <a href="https://affinexa.net" target="_blank" rel="noreferrer">https://affinexa.net</a></p>
-        <p>For course-related enquiries, please use the contact channel available on the official AffiNexa website and mention “AffiNexa Academy” in your message.</p>
+        <p><strong>Contact form:</strong> <a href="https://www.affinexa.net/contact/" target="_blank" rel="noreferrer">https://www.affinexa.net/contact/</a></p>
+        <p>For course-related enquiries, use the official AffiNexa contact form and mention “AffiNexa Academy” in your message.</p>
         <p>When contacting us about an order, please include the purchaser name, registered email address and payment/order reference. Do not share card details, UPI PINs or passwords.</p>
       </section>
       <BackLink />
@@ -69,6 +74,37 @@ function TermsPage() {
   )
 }
 
+
+function PrivacyPage() {
+  return (
+    <main className="policy-page">
+      <BackLink />
+      <div className="section-label">YOUR INFORMATION MATTERS</div>
+      <h1>{pageContent.privacy.title}</h1>
+      <p className="policy-lead">{pageContent.privacy.intro}</p>
+      <section className="policy-panel">
+        <h2>1. Information we may collect</h2>
+        <p>Depending on how you use the website, we may receive information such as your name, email address, phone number, course selection, order reference and payment status. Payment credentials are handled by the payment provider; do not send card details, CVV, UPI PINs or passwords to us.</p>
+        <h2>2. How we use information</h2>
+        <p>We use relevant information to respond to enquiries, process and verify orders, provide course access, assist with payment or technical issues, maintain records and meet legal obligations.</p>
+        <h2>3. Payments</h2>
+        <p>Payments may be processed by third-party payment service providers. Their handling of payment information is governed by their own privacy and security terms. We may receive transaction identifiers and payment status needed to reconcile an order.</p>
+        <h2>4. Sharing and service providers</h2>
+        <p>We do not sell personal information. Information may be shared with service providers who help operate the website, deliver course access, process payments or provide support, and where disclosure is required by law.</p>
+        <h2>5. Data security and retention</h2>
+        <p>We take reasonable steps to protect information and retain it only for as long as reasonably necessary for the purposes described above, including record-keeping and legal requirements.</p>
+        <h2>6. Your choices and requests</h2>
+        <p>You may contact us to request access, correction or deletion of personal information, subject to applicable legal and operational requirements.</p>
+        <h2>7. Third-party links</h2>
+        <p>This website may link to third-party platforms and resources. Their privacy practices are governed by their own policies.</p>
+        <h2>8. Contact</h2>
+        <p>For privacy-related questions, use the <a href="/contact">Contact Us</a> page.</p>
+      </section>
+      <BackLink />
+    </main>
+  )
+}
+
 function RefundPage() {
   return (
     <main className="policy-page">
@@ -98,5 +134,6 @@ export default function PolicyPages() {
   if (path === '/contact') return <ContactPage />
   if (path === '/terms') return <TermsPage />
   if (path === '/refund-policy') return <RefundPage />
+  if (path === '/privacy-policy') return <PrivacyPage />
   return null
 }
