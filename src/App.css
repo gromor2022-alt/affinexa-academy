@@ -92,6 +92,15 @@
     radial-gradient(ellipse at 12% 4%, rgba(255, 87, 102, .24), transparent 38%),
     linear-gradient(125deg, #710a18 0%, #a71429 48%, #650812 100%) !important;
 }
+/* IMPORTANT: the decorative confetti must not occupy a grid column. */
+.academy .hero > .festive-confetti {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100%;
+  height: 100%;
+  z-index: 0 !important;
+  pointer-events: none !important;
+}
 .academy .hero::before {
   content: '';
   position: absolute;
@@ -126,7 +135,7 @@
   filter: drop-shadow(0 3px 7px rgba(35,0,0,.35));
   animation: academy-gem-float 8s ease-in-out infinite alternate;
 }
-.academy .hero > div { position: relative; z-index: 1; }
+.academy .hero > div:not(.festive-confetti) { position: relative; z-index: 1; }
 .academy .eyebrow {
   color: #ffe6a4 !important;
   font-size: 12px !important;
