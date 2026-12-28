@@ -24,7 +24,7 @@ const courses = [
 ]
 
 function App() {
-  const path = window.location.pathname.replace(/\\/+$/, '') || '/'
+  const path = window.location.pathname.replace(/\/+$/, '') || '/'
   if (['/contact', '/terms', '/refund-policy', '/privacy-policy'].includes(path)) return <PolicyPages />
 
   return (
