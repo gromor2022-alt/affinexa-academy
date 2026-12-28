@@ -32,8 +32,8 @@ One-time hosted Cashfree checkout:
 4. Add Cashfree **Test** credentials as Worker secrets. The CLI prompts for each value:
 
    ```powershell
-   npx cf secret put CASHFREE_APP_ID
-   npx cf secret put CASHFREE_SECRET_KEY
+   npx cf workers secrets update CASHFREE_APP_ID --worker affinexa-academy
+   npx cf workers secrets update CASHFREE_SECRET_KEY --worker affinexa-academy
    ```
 
 5. Keep `CASHFREE_MODE` set to `sandbox` while testing. For production, configure the production credentials, change the mode to `production`, deploy, and ensure the production domain is whitelisted in Cashfree.
