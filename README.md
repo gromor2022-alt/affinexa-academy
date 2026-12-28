@@ -4,31 +4,43 @@ React + Vite frontend deployed through the Cloudflare Workers Vite plugin.
 
 ## Cashfree Standard Checkout
 
-The site uses Cashfree hosted Standard Checkout for one-time payments:
+One-time hosted Cashfree checkout:
 - ₹299 for either individual course.
 - ₹499 for the two-course bundle.
-- The Worker chooses the amount from a fixed server-side product catalogue.
-- The Worker creates orders, verifies order status directly with Cashfree, validates webhook signatures against the raw request body, and records course enrolments only after Cashfree reports the order as PAID.
-- Cashfree credentials are Worker secrets and must never be included in frontend code or committed to Git.
+- The Worker chooses the amount from a fixed server-side product catalogue; the browser cannot set the price.
+- The Worker verifies the order directly with Cashfree and validates webhook signatures against the raw request body.
+- Course enrolment records are created only after Cashfree reports the order as PAID.
+- Cashfree credentials are Worker secrets and must never be committed to Git.
 
 ## First-time Cloudflare setup
 
-1. Deploy the Worker configuration using the connected Cloudflare account. The D1 binding named `affinexa-academy` is configured for Cloudflare provisioning.
-2. Apply the migration:
+1. Create a D1 database:
 
    ```powershell
-   npx cf d1 migrations apply affinexa-academy --remote
+   npx cf d1 create --name affinexa-academy
    ```
 
-3. Add Cashfree **Test** credentials as Worker secrets (the CLI prompts for each value):
+2. Copy the database `uuid` from the command output. Replace `REPLACE_WITH_D1_DATABASE_UUID` in `cloudflare.config.ts` with that UUID. Do not use the database name in place of the UUID.
+
+3. Apply the checkout schema to the new remote database:
+
+   ```powershell
+   $sql = Get-Content -Raw .\migrations\0001_checkout.sql
+   npx cf d1 query <DATABASE_UUID> --sql $sql
+   ```
+
+4. Add Cashfree **Test** credentials as Worker secrets. The CLI prompts for each value:
 
    ```powershell
    npx cf secret put CASHFREE_APP_ID
    npx cf secret put CASHFREE_SECRET_KEY
    ```
 
-4. Keep `CASHFREE_MODE` set to `sandbox` in `cloudflare.config.ts` while testing. For production, configure production credentials, change the mode to `production`, deploy, and confirm that the production website domain is whitelisted in Cashfree.
-5. Configure the Cashfree webhook endpoint as `https://<your-academy-domain>/api/checkout/webhook` and subscribe to payment success events.
+5. Keep `CASHFREE_MODE` set to `sandbox` while testing. For production, configure the production credentials, change the mode to `production`, deploy, and ensure the production domain is whitelisted in Cashfree.
+
+6. Configure the Cashfree webhook endpoint as `https://<your-academy-domain>/api/checkout/webhook` and subscribe to payment success events.
+
+7. Deploy with `npx cf deploy`.
 
 ## Local development
 
