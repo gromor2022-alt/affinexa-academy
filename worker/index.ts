@@ -8,7 +8,7 @@ const PRODUCTS: Record<string, Product> = {
   bundle: { amount: 499, name: "AffiNexa Academy Complete Learning Bundle", courses: ["faceless-youtube", "facebook-growth"] },
 };
 const COURSE_NAMES: Record<string, string> = { "faceless-youtube": "Faceless YouTube Channel", "facebook-growth": "Facebook Organic Growth" };
-const API_VERSION = "2025-01-01";
+const API_VERSION = "2026-01-01";
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 const base = (env: Env) => env.CASHFREE_MODE === "production" ? "https://api.cashfree.com/pg" : "https://sandbox.cashfree.com/pg";
 const headers = (env: Env, extra: Record<string, string> = {}) => ({
