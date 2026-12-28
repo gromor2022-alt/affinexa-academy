@@ -460,3 +460,33 @@
 @media (prefers-reduced-motion: reduce) {
   .academy *, .academy *::before, .academy *::after { animation: none !important; scroll-behavior: auto !important; transition: none !important; }
 }
+
+
+/* Hero alignment fix: keep decorative confetti out of the grid layout. */
+.academy .hero > .festive-confetti {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+}
+
+.academy .hero > .hero-content {
+  position: relative !important;
+  z-index: 2 !important;
+  grid-column: 1 !important;
+  min-width: 0;
+  justify-self: stretch;
+  text-align: left;
+}
+
+.academy .hero > .year-card {
+  grid-column: 2 !important;
+  justify-self: center;
+}
+
+@media (max-width: 900px) {
+  .academy .hero > .hero-content,
+  .academy .hero > .year-card {
+    grid-column: 1 !important;
+  }
+}
