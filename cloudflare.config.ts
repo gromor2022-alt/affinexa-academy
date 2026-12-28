@@ -13,7 +13,7 @@ export default defineConfig({
     },
     env: {
       DB: bindings.d1({
-        id: "REPLACE_WITH_D1_DATABASE_UUID",
+        id: "6843fa78-7548-4e19-9c39-2299c2876b26",
         name: "affinexa-academy",
       }),
       CASHFREE_APP_ID: bindings.secret(),
