@@ -34,9 +34,10 @@ function ContactPage() {
       <p className="policy-lead">{pageContent.contact.intro}</p>
       <section className="policy-panel">
         <h2>AffiNexa AI Automations</h2>
+        <p><strong>Email:</strong> <a href="mailto:wecare@affinexa.net">wecare@affinexa.net</a></p>
+        <p><strong>Business address:</strong> Railway Road, Near Fab Hotel, Varanasi, Uttar Pradesh 221010, India.</p>
         <p><strong>Website:</strong> <a href="https://affinexa.net" target="_blank" rel="noreferrer">https://affinexa.net</a></p>
-        <p><strong>Contact form:</strong> <a href="https://www.affinexa.net/contact/" target="_blank" rel="noreferrer">https://www.affinexa.net/contact/</a></p>
-        <p>For course-related enquiries, use the official AffiNexa contact form and mention “AffiNexa Academy” in your message.</p>
+        <p>For course-related enquiries, email us at the address above and mention “AffiNexa Academy” in your message.</p>
         <p>When contacting us about an order, please include the purchaser name, registered email address and payment/order reference. Do not share card details, UPI PINs or passwords.</p>
       </section>
       <BackLink />
