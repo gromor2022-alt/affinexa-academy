@@ -39,8 +39,10 @@ function App() {
           <a href="#courses">Courses</a>
           <a href="#learn">What You'll Learn</a>
           <a href="#pricing">Pricing</a>
-          <a className="nav-cta" href="#courses">Explore Courses ↗</a>
         </div>
+        <a className="nav-cta" href="#courses" aria-label="Explore AffiNexa Academy courses">
+          Explore Courses ↗
+        </a>
       </nav>
 
       {/* HERO */}
