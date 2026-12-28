@@ -1,6 +1,7 @@
 
 import './App.css'
 import PolicyPages from './PolicyPages'
+import { CheckoutButton, CheckoutStatus } from './Checkout'
 
 const courses = [
   {
@@ -29,6 +30,7 @@ function App() {
 
   return (
     <div className="academy">
+      <CheckoutStatus />
 
 
 
@@ -170,9 +172,7 @@ function App() {
               <li>Video references</li>
             </ul>
 
-            <a className="price-btn" href="#courses">
-              Choose a Course →
-            </a>
+            <CheckoutButton plan="single" />
           </div>
 
           {/* BUNDLE */}
@@ -191,9 +191,7 @@ function App() {
 
             <div className="saving">Save ₹99 compared to buying separately!</div>
 
-            <a className="price-btn" href="#courses">
-              Explore Both Courses ↗
-            </a>
+            <CheckoutButton plan="bundle" />
           </div>
 
         </div>
