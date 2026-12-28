@@ -25,7 +25,7 @@ const courses = [
 
 function App() {
   const path = window.location.pathname.replace(/\\/+$/, '') || '/'
-  if (['/contact', '/terms', '/refund-policy'].includes(path)) return <PolicyPages />
+  if (['/contact', '/terms', '/refund-policy', '/privacy-policy'].includes(path)) return <PolicyPages />
 
   return (
     <div className="academy">
@@ -221,6 +221,7 @@ function App() {
           <a href="/contact">Contact Us</a>
           <a href="/terms">Terms &amp; Conditions</a>
           <a href="/refund-policy">Refund &amp; Cancellation</a>
+          <a href="/privacy-policy">Privacy Policy</a>
         </div>
         <div>Learn. Create. Grow.</div>
       </footer>
