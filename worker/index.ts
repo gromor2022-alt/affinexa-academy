@@ -1,6 +1,14 @@
 interface Statement { bind(...values: unknown[]): Statement; first<T = Record<string, unknown>>(): Promise<T | null>; run(): Promise<{ success: boolean }>; }
 interface Database { prepare(sql: string): Statement; batch<T = unknown>(statements: Statement[]): Promise<T[]>; }
-interface Env { DB: Database; CASHFREE_APP_ID: string; CASHFREE_SECRET_KEY: string; CASHFREE_MODE: "sandbox" | "production"; }
+interface Env {
+  DB: Database;
+  CASHFREE_APP_ID: string;
+  CASHFREE_SECRET_KEY: string;
+  CASHFREE_MODE: "sandbox" | "production";
+  RESEND_API_KEY?: string;
+  COURSE_YOUTUBE_URL?: string;
+  COURSE_FACEBOOK_URL?: string;
+}
 type Product = { amount: number; name: string; courses: string[] };
 const PRODUCTS: Record<string, Product> = {
   youtube: { amount: 299, name: "Faceless YouTube Channel", courses: ["faceless-youtube"] },
@@ -8,6 +16,12 @@ const PRODUCTS: Record<string, Product> = {
   bundle: { amount: 499, name: "AffiNexa Academy Complete Learning Bundle", courses: ["faceless-youtube", "facebook-growth"] },
 };
 const COURSE_NAMES: Record<string, string> = { "faceless-youtube": "Faceless YouTube Channel", "facebook-growth": "Facebook Organic Growth" };
+const COURSE_URLS: Record<string, keyof Pick<Env, "COURSE_YOUTUBE_URL" | "COURSE_FACEBOOK_URL">> = {
+  "faceless-youtube": "COURSE_YOUTUBE_URL",
+  "facebook-growth": "COURSE_FACEBOOK_URL",
+};
+const EMAIL_FROM = "AffiNexa Academy <courses@academy.affinexa.net>";
+const EMAIL_REPLY_TO = "wecare@affinexa.net";
 const API_VERSION = "2026-01-01";
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 const base = (env: Env) => env.CASHFREE_MODE === "production" ? "https://api.cashfree.com/pg" : "https://sandbox.cashfree.com/pg";
@@ -17,6 +31,15 @@ const headers = (env: Env, extra: Record<string, string> = {}) => ({
 });
 const configured = (env: Env) => Boolean(env.CASHFREE_APP_ID?.trim() && env.CASHFREE_SECRET_KEY?.trim());
 const phone10 = (value: string) => { const digits = value.replace(/\D/g, ""); return digits.length === 10 ? digits : digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : null; };
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char);
+
+function httpsUrl(value: string | undefined) {
+  if (!value?.trim()) return null;
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "https:" ? url.toString() : null;
+  } catch { return null; }
+}
 
 async function enrol(db: Database, orderId: string, productId: string, at: string) {
   const product = PRODUCTS[productId];
@@ -26,25 +49,97 @@ async function enrol(db: Database, orderId: string, productId: string, at: strin
   ).bind(orderId, key, COURSE_NAMES[key], at)));
 }
 
+async function deliverCourseEmail(orderId: string, env: Env) {
+  if (!env.RESEND_API_KEY?.trim()) return;
+  const order = await env.DB.prepare(
+    "SELECT order_id, product_id, product_name, customer_name, customer_email FROM checkout_orders WHERE order_id = ? AND status = 'PAID'",
+  ).bind(orderId).first<{ order_id: string; product_id: string; product_name: string; customer_name: string; customer_email: string }>();
+  if (!order) return;
+
+  const product = PRODUCTS[order.product_id];
+  if (!product) return;
+  const courseLinks = product.courses.map((key) => ({ name: COURSE_NAMES[key], url: httpsUrl(env[COURSE_URLS[key]]) }));
+  if (courseLinks.some((course) => !course.url)) {
+    await env.DB.prepare(
+      "INSERT INTO course_delivery_emails (order_id, status, attempts, last_error, created_at, updated_at) VALUES (?, 'WAITING_FOR_LINKS', 0, 'Course access URL is not configured.', ?, ?) ON CONFLICT(order_id) DO UPDATE SET status = CASE WHEN course_delivery_emails.status = 'SENT' THEN 'SENT' ELSE 'WAITING_FOR_LINKS' END, last_error = CASE WHEN course_delivery_emails.status = 'SENT' THEN course_delivery_emails.last_error ELSE excluded.last_error END, updated_at = excluded.updated_at",
+    ).bind(orderId, new Date().toISOString(), new Date().toISOString()).run();
+    return;
+  }
+
+  const now = new Date().toISOString();
+  await env.DB.prepare(
+    "INSERT OR IGNORE INTO course_delivery_emails (order_id, status, attempts, created_at, updated_at) VALUES (?, 'PENDING', 0, ?, ?)",
+  ).bind(orderId, now, now).run();
+
+  // Claim atomically. A stale SENDING claim can be retried after ten minutes;
+  // Resend's deterministic idempotency key protects against duplicate delivery.
+  const staleBefore = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+  const claim = await env.DB.prepare(
+    "UPDATE course_delivery_emails SET status = 'SENDING', attempts = attempts + 1, last_error = NULL, updated_at = ? WHERE order_id = ? AND (status IN ('PENDING', 'FAILED') OR (status = 'SENDING' AND updated_at < ?)) RETURNING order_id",
+  ).bind(now, orderId, staleBefore).first<{ order_id: string }>();
+  if (!claim) return;
+
+  const links = courseLinks.map((course) => `<li><a href="${escapeHtml(course.url!)}">${escapeHtml(course.name)}</a></li>`).join("");
+  const textLinks = courseLinks.map((course) => `${course.name}: ${course.url}`).join("\n");
+  const html = `<!doctype html><html><body style="font-family:Arial,sans-serif;color:#18202b;line-height:1.6"><h1>Welcome to AffiNexa Academy, ${escapeHtml(order.customer_name)}!</h1><p>Your payment has been verified and your enrolment is confirmed.</p><p><strong>${escapeHtml(order.product_name)}</strong></p><p>Your course access:</p><ul>${links}</ul><p>Need help? Reply to this email or write to <a href="mailto:wecare@affinexa.net">wecare@affinexa.net</a>.</p><p>Learn. Create. Grow.<br/>AffiNexa Academy</p></body></html>`;
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${env.RESEND_API_KEY}`,
+      "Content-Type": "application/json",
+      "Idempotency-Key": `affinexa-academy-course-${orderId}`,
+    },
+    body: JSON.stringify({
+      from: EMAIL_FROM,
+      to: [order.customer_email],
+      reply_to: EMAIL_REPLY_TO,
+      subject: `Your AffiNexa Academy course access: ${order.product_name}`,
+      html,
+      text: `Welcome to AffiNexa Academy, ${order.customer_name}!\n\nYour payment has been verified and your enrolment is confirmed.\n\n${order.product_name}\n\nYour course access:\n${textLinks}\n\nNeed help? Reply to this email or write to ${EMAIL_REPLY_TO}.\n\nAffiNexa Academy`,
+    }),
+  });
+
+  if (!response.ok) {
+    await env.DB.prepare(
+      "UPDATE course_delivery_emails SET status = 'FAILED', last_error = ?, updated_at = ? WHERE order_id = ? AND status = 'SENDING'",
+    ).bind(`Resend API returned HTTP ${response.status}`, new Date().toISOString(), orderId).run();
+    return;
+  }
+
+  const result = await response.json() as { id?: string };
+  await env.DB.prepare(
+    "UPDATE course_delivery_emails SET status = 'SENT', resend_email_id = ?, sent_at = ?, last_error = NULL, updated_at = ? WHERE order_id = ? AND status = 'SENDING'",
+  ).bind(result.id ?? null, new Date().toISOString(), new Date().toISOString(), orderId).run();
+}
+
 async function confirmPaid(orderId: string, env: Env) {
   const saved = await env.DB.prepare(
     "SELECT order_id, product_id, amount, currency, status FROM checkout_orders WHERE order_id = ?",
   ).bind(orderId).first<{ order_id: string; product_id: string; amount: number; currency: string; status: string }>();
   if (!saved) throw new Error("NOT_FOUND");
-  if (saved.status === "PAID") return true;
 
-  const response = await fetch(`${base(env)}/orders/${encodeURIComponent(orderId)}`, { headers: headers(env) });
-  if (!response.ok) throw new Error("GATEWAY_CHECK_FAILED");
-  const remote = await response.json() as { order_id?: string; order_status?: string; order_amount?: number | string; order_currency?: string };
-  if (remote.order_id !== saved.order_id || Number(remote.order_amount) !== Number(saved.amount) || remote.order_currency !== saved.currency) {
-    throw new Error("ORDER_MISMATCH");
+  if (saved.status !== "PAID") {
+    const response = await fetch(`${base(env)}/orders/${encodeURIComponent(orderId)}`, { headers: headers(env) });
+    if (!response.ok) throw new Error("GATEWAY_CHECK_FAILED");
+    const remote = await response.json() as { order_id?: string; order_status?: string; order_amount?: number | string; order_currency?: string };
+    if (remote.order_id !== saved.order_id || Number(remote.order_amount) !== Number(saved.amount) || remote.order_currency !== saved.currency) {
+      throw new Error("ORDER_MISMATCH");
+    }
+    if (remote.order_status !== "PAID") return false;
+
+    const now = new Date().toISOString();
+    await env.DB.prepare("UPDATE checkout_orders SET status = 'PAID', paid_at = ?, updated_at = ? WHERE order_id = ? AND status <> 'PAID'")
+      .bind(now, now, orderId).run();
+    await enrol(env.DB, orderId, saved.product_id, now);
+  } else {
+    // Keep enrolment repair-safe and email retries possible on later status checks/webhooks.
+    await enrol(env.DB, orderId, saved.product_id, new Date().toISOString());
   }
-  if (remote.order_status !== "PAID") return false;
 
-  const now = new Date().toISOString();
-  await env.DB.prepare("UPDATE checkout_orders SET status = 'PAID', paid_at = ?, updated_at = ? WHERE order_id = ? AND status <> 'PAID'")
-    .bind(now, now, orderId).run();
-  await enrol(env.DB, orderId, saved.product_id, now);
+  try { await deliverCourseEmail(orderId, env); } catch {
+    // Payment confirmation must remain successful even if the email provider is temporarily unavailable.
+    // The delivery row remains retryable on a subsequent status check or webhook.
+  }
   return true;
 }
 
@@ -126,7 +221,9 @@ async function orderStatus(orderId: string, env: Env) {
     const saved = await env.DB.prepare("SELECT product_name, status, amount, currency FROM checkout_orders WHERE order_id = ?")
       .bind(orderId).first<{ product_name: string; status: string; amount: number; currency: string }>();
     if (!saved) return json({ error: "Order not found." }, 404);
-    return json({ orderId, productName: saved.product_name, status: paid ? "PAID" : saved.status, amount: saved.amount, currency: saved.currency });
+    const delivery = await env.DB.prepare("SELECT status FROM course_delivery_emails WHERE order_id = ?")
+      .bind(orderId).first<{ status: string }>();
+    return json({ orderId, productName: saved.product_name, status: paid ? "PAID" : saved.status, amount: saved.amount, currency: saved.currency, emailDeliveryStatus: delivery?.status ?? "NOT_STARTED" });
   } catch (error) {
     if (error instanceof Error && error.message === "NOT_FOUND") return json({ error: "Order not found." }, 404);
     return json({ error: "Payment is not confirmed yet. Please try again shortly." }, 502);
