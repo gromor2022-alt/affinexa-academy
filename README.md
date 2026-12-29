@@ -63,9 +63,9 @@ Apply the additional migration `0002_course_email_delivery.sql` after the existi
 
 ## Email domain and mailbox
 
-The Resend sending domain is `academy.affinexa.net`. Publish the exact SPF/DKIM records supplied by Resend in Cloudflare DNS and wait until Resend reports the domain verified. Add the Resend return-path/DMARC records as directed by its dashboard. Do not guess or substitute DNS record values.
+The Resend sending domain is `academy.affinexa.net`. Publish the exact SPF/DKIM records supplied by Resend in Cloudflare DNS and wait until Resend reports the domain verified. Add any return-path/DMARC records exactly as directed by its dashboard. Do not guess or substitute DNS record values.
 
-Resend is the transactional sending service; it does not itself provide an inbox for receiving replies. The `course@academy.affinexa.net` sender uses `wecare@affinexa.net` as reply-to. Set up the actual mailbox/alias with an email hosting provider and configure its MX records separately. Preserve existing MX records for `affinexa.net`.
+This is outbound-only transactional email. No inbox or separate mailbox is required for `course@academy.affinexa.net`; replies are directed to the existing `wecare@affinexa.net` address. Do not change the existing MX records for `affinexa.net`.
 
 ## Local development
 
