@@ -11,7 +11,7 @@ const courses = [
     description:
       'Understand how faceless YouTube channels work, discover content opportunities, and learn how to build an audience and explore monetisation.',
     tags: ['YouTube', 'AI Tools', 'Content Creation', 'Monetisation'],
-    price: '₹299',
+    price: '₹1',
   },
   {
     number: '02',
@@ -20,7 +20,7 @@ const courses = [
     description:
       'Learn how Facebook pages, content strategies, audience engagement and organic reach can help you build a meaningful online presence.',
     tags: ['Facebook', 'Organic Reach', 'Audience Growth', 'Content Strategy'],
-    price: '₹299',
+    price: '₹1',
   },
 ]
 
@@ -163,7 +163,7 @@ function App() {
           <div className="price-card">
             <div className="course-number">INDIVIDUAL ACCESS</div>
             <h3>Any One Course</h3>
-            <div className="price">₹299<small> / course</small></div>
+            <div className="price">₹1<small> / course</small></div>
 
             <ul className="price-list">
               <li>Choose any one course</li>
