@@ -18,10 +18,14 @@ export default defineConfig({
       }),
       CASHFREE_APP_ID: bindings.secret(),
       CASHFREE_SECRET_KEY: bindings.secret(),
-      CASHFREE_MODE: bindings.text("sandbox"),
+      CASHFREE_MODE: bindings.text("production"),
       RESEND_API_KEY: bindings.secret(),
-      COURSE_YOUTUBE_URL: bindings.text(""),
-      COURSE_FACEBOOK_URL: bindings.text(""),
+      COURSE_YOUTUBE_URL: bindings.text(
+        "https://academy.affinexa.net/courses/faceless-youtube-mastery.pdf"
+      ),
+      COURSE_FACEBOOK_URL: bindings.text(
+        "https://academy.affinexa.net/courses/facebook-growth-monetisation.pdf"
+      ),
     },
   },
 });
