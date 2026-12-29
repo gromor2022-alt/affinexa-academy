@@ -1,14 +1,24 @@
-import type { CloudflareConfig } from "cf/config";
+import { bindings, defineConfig } from "cf/config";
+import * as entrypoint from "./worker/index.ts" with { type: "cf-worker" };
 
-export default {
+export default defineConfig({
   worker: {
-    "name": "affinexa-academy",
-    "compatibilityDate": "2026-12-17",
-    "observability": {
-      "enabled": true
+    name: "affinexa-academy",
+    entrypoint,
+    compatibilityDate: "2026-12-17",
+    observability: { enabled: true },
+    assets: {
+      notFoundHandling: "single-page-application",
+      runWorkerFirst: ["/api/*"],
     },
-    "assets": {
-      "notFoundHandling": "single-page-application"
-    }
-  }
-} satisfies CloudflareConfig;
+    env: {
+      DB: bindings.d1({
+        id: "6843fa78-7548-4e19-9c39-2299c2876b26",
+        name: "affinexa-academy",
+      }),
+      CASHFREE_APP_ID: bindings.secret(),
+      CASHFREE_SECRET_KEY: bindings.secret(),
+      CASHFREE_MODE: bindings.text("sandbox"),
+    },
+  },
+});
