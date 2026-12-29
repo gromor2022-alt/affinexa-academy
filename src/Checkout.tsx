@@ -101,7 +101,11 @@ export function CheckoutStatus() {
         if (cancelled) return
         if (result.status === 'PAID') {
           setSuccess(true)
-          setMessage(result.emailDeliveryStatus === 'SENT'\n            ? `Payment successful! Your enrolment for ${result.productName || 'the selected course'} is confirmed. Course access has been emailed to you.`\n            : result.emailDeliveryStatus === 'WAITING_FOR_LINKS'\n              ? `Payment successful! Your enrolment for ${result.productName || 'the selected course'} is confirmed. Course access email is being prepared.`\n              : `Payment successful! Your enrolment for ${result.productName || 'the selected course'} is confirmed. Your course access email is being processed.`)
+          setMessage(result.emailDeliveryStatus === 'SENT'
+            ? `Payment successful! Your enrolment for ${result.productName || 'the selected course'} is confirmed. Course access has been emailed to you.`
+            : result.emailDeliveryStatus === 'WAITING_FOR_LINKS'
+              ? `Payment successful! Your enrolment for ${result.productName || 'the selected course'} is confirmed. Course access email is being prepared.`
+              : `Payment successful! Your enrolment for ${result.productName || 'the selected course'} is confirmed. Your course access email is being processed.`)
         } else setMessage('Payment is not confirmed yet. Please wait and check again.')
       })
       .catch((err: unknown) => { if (!cancelled) setMessage(err instanceof Error ? err.message : 'Payment status could not be confirmed.') })
