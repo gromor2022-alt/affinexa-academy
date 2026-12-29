@@ -96,12 +96,16 @@ export function CheckoutStatus() {
     let cancelled = false
     fetch(`/api/checkout/orders/${encodeURIComponent(orderId)}`, { cache: 'no-store' })
       .then(async (response) => {
-        const result = await response.json() as { status?: string; productName?: string; error?: string }
+        const result = await response.json() as { status?: string; productName?: string; emailDeliveryStatus?: string; error?: string }
         if (!response.ok) throw new Error(result.error || 'Payment status could not be confirmed.')
         if (cancelled) return
         if (result.status === 'PAID') {
           setSuccess(true)
-          setMessage(`Payment successful! Your enrolment for ${result.productName || 'the selected course'} has been recorded.`)
+          setMessage(result.emailDeliveryStatus === 'SENT'
+            ? `Payment successful! Your enrolment for ${result.productName || 'the selected course'} is confirmed. Course access has been emailed to you.`
+            : result.emailDeliveryStatus === 'WAITING_FOR_LINKS'
+              ? `Payment successful! Your enrolment for ${result.productName || 'the selected course'} is confirmed. Course access email is being prepared.`
+              : `Payment successful! Your enrolment for ${result.productName || 'the selected course'} is confirmed. Your course access email is being processed.`)
         } else setMessage('Payment is not confirmed yet. Please wait and check again.')
       })
       .catch((err: unknown) => { if (!cancelled) setMessage(err instanceof Error ? err.message : 'Payment status could not be confirmed.') })
