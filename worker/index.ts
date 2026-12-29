@@ -75,7 +75,7 @@ async function deliverCourseEmail(orderId: string, env: Env) {
   // Resend's deterministic idempotency key protects against duplicate delivery.
   const staleBefore = new Date(Date.now() - 10 * 60 * 1000).toISOString();
   const claim = await env.DB.prepare(
-    "UPDATE course_delivery_emails SET status = 'SENDING', attempts = attempts + 1, last_error = NULL, updated_at = ? WHERE order_id = ? AND (status IN ('PENDING', 'FAILED') OR (status = 'SENDING' AND updated_at < ?)) RETURNING order_id",
+    "UPDATE course_delivery_emails SET status = 'SENDING', attempts = attempts + 1, last_error = NULL, updated_at = ? WHERE order_id = ? AND (status IN ('PENDING', 'FAILED', 'WAITING_FOR_LINKS') OR (status = 'SENDING' AND updated_at < ?)) RETURNING order_id",
   ).bind(now, orderId, staleBefore).first<{ order_id: string }>();
   if (!claim) return;
 
