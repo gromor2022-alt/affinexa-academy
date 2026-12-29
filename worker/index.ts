@@ -11,8 +11,8 @@ interface Env {
 }
 type Product = { amount: number; name: string; courses: string[] };
 const PRODUCTS: Record<string, Product> = {
-  youtube: { amount: 299, name: "Faceless YouTube Channel", courses: ["faceless-youtube"] },
-  facebook: { amount: 299, name: "Facebook Organic Growth", courses: ["facebook-growth"] },
+  youtube: { amount: 1, name: "Faceless YouTube Channel", courses: ["faceless-youtube"] },
+  facebook: { amount: 1, name: "Facebook Organic Growth", courses: ["facebook-growth"] },
   bundle: { amount: 499, name: "AffiNexa Academy Complete Learning Bundle", courses: ["faceless-youtube", "facebook-growth"] },
 };
 const COURSE_NAMES: Record<string, string> = { "faceless-youtube": "Faceless YouTube Channel", "facebook-growth": "Facebook Organic Growth" };
