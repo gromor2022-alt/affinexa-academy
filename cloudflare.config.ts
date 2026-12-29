@@ -19,6 +19,9 @@ export default defineConfig({
       CASHFREE_APP_ID: bindings.secret(),
       CASHFREE_SECRET_KEY: bindings.secret(),
       CASHFREE_MODE: bindings.text("sandbox"),
+      RESEND_API_KEY: bindings.secret(),
+      COURSE_YOUTUBE_URL: bindings.text(""),
+      COURSE_FACEBOOK_URL: bindings.text(""),
     },
   },
 });
