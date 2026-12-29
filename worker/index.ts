@@ -20,7 +20,7 @@ const COURSE_URLS: Record<string, keyof Pick<Env, "COURSE_YOUTUBE_URL" | "COURSE
   "faceless-youtube": "COURSE_YOUTUBE_URL",
   "facebook-growth": "COURSE_FACEBOOK_URL",
 };
-const EMAIL_FROM = "AffiNexa Academy <courses@academy.affinexa.net>";
+const EMAIL_FROM = "AffiNexa Academy <course@academy.affinexa.net>";
 const EMAIL_REPLY_TO = "wecare@affinexa.net";
 const API_VERSION = "2026-01-01";
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
