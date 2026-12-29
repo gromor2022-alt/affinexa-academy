@@ -15,7 +15,7 @@ One-time hosted Cashfree checkout:
 ## Automated course email delivery
 
 After server-side Cashfree payment verification, the Worker records course enrolment and sends the student an email through Resend.
-- Sender: `courses@academy.affinexa.net`
+- Sender: `course@academy.affinexa.net`
 - Reply-to: `wecare@affinexa.net`
 - `RESEND_API_KEY` is a Worker secret.
 - Configure `COURSE_YOUTUBE_URL` and `COURSE_FACEBOOK_URL` with HTTPS URLs for the actual course materials before enabling live sales.
@@ -65,7 +65,7 @@ Apply the additional migration `0002_course_email_delivery.sql` after the existi
 
 The Resend sending domain is `academy.affinexa.net`. Publish the exact SPF/DKIM records supplied by Resend in Cloudflare DNS and wait until Resend reports the domain verified. Add the Resend return-path/DMARC records as directed by its dashboard. Do not guess or substitute DNS record values.
 
-Resend is the transactional sending service; it does not itself provide an inbox for receiving replies. The `courses@academy.affinexa.net` sender uses `wecare@affinexa.net` as reply-to. Set up the actual mailbox/alias with an email hosting provider and configure its MX records separately. Preserve existing MX records for `affinexa.net`.
+Resend is the transactional sending service; it does not itself provide an inbox for receiving replies. The `course@academy.affinexa.net` sender uses `wecare@affinexa.net` as reply-to. Set up the actual mailbox/alias with an email hosting provider and configure its MX records separately. Preserve existing MX records for `affinexa.net`.
 
 ## Local development
 
