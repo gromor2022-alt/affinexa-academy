@@ -63,12 +63,12 @@ export function CheckoutButton({ plan }: { plan: Plan }) {
         <button className="checkout-close" type="button" aria-label="Close checkout" disabled={busy} onClick={() => setOpen(false)}>×</button>
         <div className="section-label">SECURE CHECKOUT</div>
         <h2 id="checkout-title">{plan === 'bundle' ? 'Complete Learning Bundle' : 'Choose Your Course'}</h2>
-        <p className="checkout-price">{plan === 'bundle' ? '₹499' : '₹299'} <span>one-time payment</span></p>
+        <p className="checkout-price">{plan === 'bundle' ? '₹499' : '₹1'} <span>one-time payment</span></p>
         <form onSubmit={submit} className="checkout-form">
           {plan === 'single' && <label>Select course
             <select value={course} onChange={(event) => setCourse(event.target.value as Course)}>
-              <option value="youtube">Faceless YouTube Channel — ₹299</option>
-              <option value="facebook">Facebook Organic Growth — ₹299</option>
+              <option value="youtube">Faceless YouTube Channel — ₹1</option>
+              <option value="facebook">Facebook Organic Growth — ₹1</option>
             </select>
           </label>}
           <label>Full name<input value={name} onChange={(event) => setName(event.target.value)} minLength={2} maxLength={80} autoComplete="name" required /></label>
